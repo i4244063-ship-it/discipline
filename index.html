@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Discipline">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Discipline</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.13);--muted:#a1a1aa;--text:#f5f5f7;--accent:#a8c7fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#293343 0,transparent 45%),radial-gradient(ellipse at 100% 20%,#202536 0,transparent 35%),var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:560px;margin:0 auto;padding:22px 0 34px}.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 22px}.brand{font-size:13px;letter-spacing:.2em;font-weight:700}.date{color:var(--muted);font-size:12px}
+h1{font-size:42px;letter-spacing:-.055em;margin:0;font-weight:650}.sub{color:var(--muted);margin-top:5px;font-size:14px}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border-radius:24px;box-shadow:0 12px 40px #0004}
+.hero{padding:20px;margin:20px 0 14px}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.taskname{font-size:25px;font-weight:650;letter-spacing:-.035em;margin:9px 0 5px}.taskmeta{font-size:13px;color:var(--muted)}.next{padding:16px 18px;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}.next strong{display:block;margin-top:5px;font-size:16px}.time{color:var(--accent);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.progress-card{padding:17px 18px;margin-bottom:14px}.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:14px}.track{height:6px;background:#ffffff19;border-radius:99px;margin-top:12px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#a8c7fa,#d5e4ff);border-radius:99px;width:0;transition:width .25s}
+.section-title{font-size:18px;font-weight:650;margin:24px 3px 11px}.list{padding:5px 14px}.item{display:flex;gap:12px;align-items:center;padding:13px 2px;border-bottom:1px solid #ffffff12}.item:last-child{border:0}.check{appearance:none;width:23px;height:23px;border:1px solid #ffffff55;border-radius:50%;flex:none;display:grid;place-items:center;margin:0}.check:checked{background:#a8c7fa;border-color:#a8c7fa}.check:checked:after{content:"✓";color:#10141c;font-weight:800;font-size:14px}.task{flex:1;min-width:0}.task b{font-size:14px;font-weight:550}.task small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.item.done b{text-decoration:line-through;color:#888}.tag{font-size:11px;color:var(--muted);white-space:nowrap}
+.actions{display:flex;gap:9px;margin-top:16px}.btn{border:1px solid var(--line);background:#ffffff12;color:var(--text);border-radius:15px;padding:12px 14px;font:inherit;font-size:13px;flex:1}.btn.primary{background:#dce8ff;color:#10141c;border-color:transparent;font-weight:650}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin:18px 4px}.footer{text-align:center;color:#777;font-size:11px;margin-top:26px}
+@media(prefers-reduced-transparency:reduce){.glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:#20232a}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">DISCIPLINE</div><div class="date" id="date"></div></div>
+ <h1 id="clock">--:--</h1><div class="sub">Твой день. Твой темп.</div>
+ <section class="glass hero">
+  <div class="eyebrow">Текущая задача</div>
+  <div class="taskname" id="current">Загрузка расписания…</div>
+  <div class="taskmeta" id="currentMeta"></div>
+  <div class="actions"><button class="btn primary" id="completeCurrent">Отметить выполненной</button><button class="btn" id="showAll">Все задачи</button></div>
+ </section>
+ <section class="glass next"><div><div class="eyebrow">Следующая задача</div><strong id="next">—</strong></div><div class="time" id="nextTime">—</div></section>
+ <section class="glass progress-card"><div class="progress-head"><span>Прогресс дня</span><b id="progressText">0%</b></div><div class="track"><div class="fill" id="progressFill"></div></div></section>
+ <div class="section-title">План на сегодня</div>
+ <section class="glass list" id="taskList"></section>
+ <div class="note">Расписание автоматически выбирает задачу по текущему времени. Отмеченные пункты сохраняются на этом устройстве. Время можно менять в настройках расписания внутри файла.</div>
+ <div class="footer">DISCIPLINE · версия 1.0</div>
+</main>
+<script>
+const schedule=[
+ {time:"06:30",end:"07:00",name:"Подъём и утренний старт",detail:"Вода, умыться, заправить кровать",days:"all",kind:"Режим"},
+ {time:"07:00",end:"07:40",name:"Физическая подготовка",detail:"Силовая тренировка Пн/Ср/Пт; в другие дни — лёгкая активность",days:"all",kind:"Тренировка"},
+ {time:"07:40",end:"08:30",name:"Завтрак, душ и восстановление",detail:"Спокойный завтрак без спешки",days:"all",kind:"Здоровье"},
+ {time:"08:30",end:"09:30",name:"Обучение BES",detail:"Теория и практическое задание",days:"all",kind:"Обучение"},
+ {time:"09:30",end:"09:45",name:"Перерыв",detail:"Отойти от экрана",days:"all",kind:"Отдых"},
+ {time:"09:45",end:"10:15",name:"Английский / повторение",detail:"Чередуй английский и закрепление BES",days:"all",kind:"Обучение"},
+ {time:"10:15",end:"11:00",name:"Хобби и личный проект",detail:"3D-печать, часы, игры или свой проект",days:"all",kind:"Хобби"},
+ {time:"11:00",end:"12:00",name:"Еда и подготовка к работе",detail:"Бытовые дела и рабочее место",days:"all",kind:"Подготовка"},
+ {time:"12:00",end:"20:00",name:"Работа",detail:"Перерывы и приём пищи внутри рабочего дня",days:"all",kind:"Работа"},
+ {time:"20:00",end:"20:30",name:"Завершение работы и переключение",detail:"Закрыть рабочие задачи",days:"all",kind:"Работа"},
+ {time:"20:30",end:"21:30",name:"Время вместе",detail:"Ужин, разговор, прогулка или совместный отдых",days:"all",kind:"Отношения"},
+ {time:"21:30",end:"22:00",name:"Вечерний ритуал",detail:"Гигиена, подготовить завтра, убрать телефон",days:"all",kind:"Сон"},
+ {time:"22:00",end:"06:30",name:"Сон",detail:"Восстановление",days:"all",kind:"Сон"}
+];
+const dayKey=()=>new Date().toISOString().slice(0,10);
+let done=JSON.parse(localStorage.getItem("discipline-done")||"{}");
+function mins(s){let [h,m]=s.split(":").map(Number);return h*60+m}
+function activeIndex(now){let m=now.getHours()*60+now.getMinutes();if(m>=1320||m<390)return 12;for(let i=0;i<schedule.length-1;i++){if(m>=mins(schedule[i].time)&&m<mins(schedule[i].end))return i}return 0}
+function render(){
+ const now=new Date(),key=dayKey(),items=done[key]||[];
+ document.getElementById("clock").textContent=now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+ document.getElementById("date").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ const idx=activeIndex(now),cur=schedule[idx],next=schedule[(idx+1)%schedule.length];
+ document.getElementById("current").textContent=cur.name;
+ document.getElementById("currentMeta").textContent=cur.time+"–"+cur.end+" · "+cur.detail;
+ document.getElementById("next").textContent=next.name;
+ document.getElementById("nextTime").textContent=next.time;
+ const count=items.length,pct=Math.round(count/schedule.length*100);
+ document.getElementById("progressText").textContent=pct+"%";
+ document.getElementById("progressFill").style.width=pct+"%";
+ document.getElementById("taskList").innerHTML=schedule.map((t,i)=>`<label class="item ${items.includes(i)?"done":""}"><input class="check" type="checkbox" data-i="${i}" ${items.includes(i)?"checked":""}><span class="task"><b>${t.name}</b><small>${t.detail}</small></span><span class="tag">${t.time}</span></label>`).join("");
+ document.querySelectorAll(".check").forEach(c=>c.addEventListener("change",e=>{let i=+e.target.dataset.i;let a=done[key]||[];done[key]=e.target.checked?[...a,i]:a.filter(x=>x!==i);localStorage.setItem("discipline-done",JSON.stringify(done));render()}));
+ document.getElementById("completeCurrent").onclick=()=>{let a=done[key]||[];if(!a.includes(idx)){done[key]=[...a,idx];localStorage.setItem("discipline-done",JSON.stringify(done));render()}};
+ document.getElementById("showAll").onclick=()=>document.getElementById("taskList").scrollIntoView({behavior:"smooth",block:"start"});
+}
+render();setInterval(render,30000);
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
